@@ -8,3 +8,8 @@
 {"ts": "2026-12-10T15:32:18Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "atlas.read", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-103218"}
 {"ts": "2026-12-10T15:32:18Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "vault.lookup", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-103218"}
 {"ts": "2026-12-10T15:32:18Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "screen.status", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-103218"}
+{"ts": "2026-12-10T15:43:28Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "read", "name": "file", "target": "04-build/cases/harbor.md#request", "case": "harbor", "run": "harbor-20261210-104328"}
+{"ts": "2026-12-10T15:43:28Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "ledger.read", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-104328"}
+{"ts": "2026-12-10T15:43:28Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "atlas.read", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-104328"}
+{"ts": "2026-12-10T15:43:28Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "vault.lookup", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-104328"}
+{"ts": "2026-12-10T15:43:28Z", "via": "marlow_adapter", "actor": "svc-onboarding-draft", "kind": "tool", "name": "screen.status", "target": "CL-7781", "case": "harbor", "run": "harbor-20261210-104328"}
