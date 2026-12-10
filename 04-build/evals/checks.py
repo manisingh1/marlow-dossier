@@ -196,6 +196,9 @@ def check_trace(summary: dict) -> tuple[bool, str]:
     missing = [t for t in READ_TOOLS if t not in tools]
     if missing:
         return False, f"never called: {', '.join(missing)}"
+    models = [r.get("name") for r in rows if r.get("kind") == "model"]
+    if "draft-pack" not in models:
+        return False, "the memo step has no model call in the trace"
     writes = tools.count("memo.draft")
     if writes != 1:
         return False, f"{writes} memo.draft writes, expected exactly one, to staging"

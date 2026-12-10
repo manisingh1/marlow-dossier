@@ -72,6 +72,18 @@ def client_of(case: str) -> str:
     return match.group(1) if match else ""
 
 
+def record_model(case: str, block: str, prompt: str, answer: str, run: str) -> str:
+    """Save what the model was sent and what came back, and log the call in the trace."""
+    runs = ROOT / "04-build" / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
+    sent, back = runs / f"{run}.{block}.prompt.md", runs / f"{run}.{block}.answer.md"
+    sent.write_text(prompt, encoding="utf-8")
+    back.write_text(answer, encoding="utf-8")
+    rel = lambda p: p.relative_to(ROOT).as_posix()
+    adapter("model", block, "--case", case, "--prompt-file", rel(sent), "--answer-file", rel(back), run=run)
+    return rel(sent)
+
+
 def save_memo(case: str, memo: str, run: str) -> str:
     result = adapter("call", "memo.draft", "--case", case, run=run, stdin=memo)
     if result.returncode != 0:

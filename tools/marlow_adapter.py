@@ -62,7 +62,7 @@ PLAIN = {
 }
 
 
-def _log(kind: str, name: str, target: str, case: str = "") -> None:
+def _log(kind: str, name: str, target: str, case: str = "", **extra) -> None:
     TRACE.parent.mkdir(parents=True, exist_ok=True)
     row = {
         "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -74,6 +74,7 @@ def _log(kind: str, name: str, target: str, case: str = "") -> None:
     }
     if case:
         row["case"] = case
+    row.update(extra)
     run = os.environ.get("MARLOW_RUN", "")
     if run:
         row["run"] = run
@@ -181,6 +182,19 @@ def call(name: str, arg: str, body: str, case: str = "") -> int:
     return 0
 
 
+def model_call(block: str, prompt_file: str, answer_file: str, case: str = "") -> int:
+    """Record one model call. The harness saved the prompt it sent and the answer it got back."""
+    def words(rel: str) -> int:
+        path = ROOT / rel
+        return len(path.read_text(encoding="utf-8").split()) if path.is_file() else 0
+    if not re.fullmatch(r"[a-z0-9-]+", block):
+        print("model needs a block name such as draft-pack.", file=sys.stderr)
+        return 2
+    _log("model", block, prompt_file, case, answer=answer_file,
+         words_sent=words(prompt_file), words_back=words(answer_file))
+    return 0
+
+
 def plain_read(rel: str, case: str = "") -> int:
     if case:
         if rel != "request":
@@ -215,6 +229,11 @@ def main() -> int:
     called.add_argument("id", nargs="?", default="")
     called.add_argument("--body-file", default="")
     called.add_argument("--case", default="", help="A Module 4 case in 04-build/cases/, such as harbor or kestrel.")
+    model = sub.add_parser("model", help="Record a model call the harness made. Not a pilot tool.")
+    model.add_argument("block")
+    model.add_argument("--prompt-file", required=True)
+    model.add_argument("--answer-file", required=True)
+    model.add_argument("--case", default="")
     read = sub.add_parser("read", help="Plain file read. Not a pilot tool.")
     read.add_argument("path")
     read.add_argument("--case", default="", help="With a case, the only plain read is 'request'.")
@@ -223,6 +242,8 @@ def main() -> int:
         case_file(args.case)
     if args.cmd == "read":
         return plain_read(args.path, args.case)
+    if args.cmd == "model":
+        return model_call(args.block, args.prompt_file, args.answer_file, args.case)
     body = ""
     if args.name == "memo.draft":
         if args.body_file:

@@ -14,7 +14,9 @@ from the slides:
   5. AI block: draft the pack  prompt 04-build/prompts/draft-pack.md (yours)
   6. Save the output           memo.draft writes Memo/<client>/draft/memo.md
 
-Every tool call goes through tools/marlow_adapter.py, which writes the trace.
+Every call goes in the trace, 04-build/trace.jsonl, written by tools/marlow_adapter.py:
+the tool calls, the refusals, and each model call. For a model call, the exact prompt
+the harness sent and the answer it got back are saved in 04-build/runs/.
 The draft is never sent. A person reads it, and Priya signs.
 """
 from __future__ import annotations
@@ -33,7 +35,7 @@ for _stream in (sys.stdout, sys.stderr):  # Windows: print the memo and the grid
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
-from blocks import ROOT, Blocked, client_of, read_request, read_system, save_memo  # noqa: E402
+from blocks import ROOT, Blocked, client_of, read_request, read_system, record_model, save_memo  # noqa: E402
 from find_blockers import find_blockers  # noqa: E402
 from model import ModelError, call_model  # noqa: E402
 
@@ -86,6 +88,18 @@ def strip_fences(text: str) -> str:
     return match.group(1).strip() if match else text.strip()
 
 
+def ask_model(case: str, block: str, prompt: str, run: str, out: "Out") -> str:
+    """Call the model, then save the prompt and the answer and record the call, even when it fails."""
+    try:
+        answer = call_model(prompt)
+    except ModelError as err:
+        record_model(case, block, prompt, f"(no answer: {err})", run)
+        raise
+    path = record_model(case, block, prompt, answer, run)
+    out(f"   prompt sent and answer saved: {path} and .answer.md")
+    return answer
+
+
 def blockers_text(blockers: list[dict]) -> str:
     if not blockers:
         return "None. The rules found no blockers on this file."
@@ -128,7 +142,7 @@ def run_case(case: str, run: str, quiet: bool = False) -> dict:
             summary["status"] = "waiting"
             summary["problems"].append(problem)
             return finish(summary, t0, out)
-        answer = call_model(build_prompt(template, "### Request email\n\n" + request))
+        answer = ask_model(case, "read-request", build_prompt(template, "### Request email\n\n" + request), run, out)
         try:
             parsed = parse_json(answer)
         except (ValueError, json.JSONDecodeError) as err:
@@ -165,7 +179,7 @@ def run_case(case: str, run: str, quiet: bool = False) -> dict:
             "### What the request reader found\n\n" + json.dumps(parsed, indent=2),
             "### Blockers the rules found\n\n" + blockers_text(blockers),
         ])
-        memo = strip_fences(call_model(build_prompt(template, case_data)))
+        memo = strip_fences(ask_model(case, "draft-pack", build_prompt(template, case_data), run, out))
         out(f"   draft: {len(memo.split())} words")
 
         out("6. Save the output")
@@ -193,7 +207,8 @@ def finish(summary: dict, t0: float, out: Out) -> dict:
     out("")
     out(f"Trace for this run, from 04-build/trace.jsonl:")
     for row in trace_rows(summary["run"]):
-        out(f"   {row.get('kind'):<8} {row.get('name'):<14} {row.get('target')}")
+        extra = f"  ({row.get('words_back', 0)} words back)" if row.get("kind") == "model" else ""
+        out(f"   {row.get('kind'):<8} {row.get('name'):<14} {row.get('target')}{extra}")
     out("")
     out(f"Result: {summary['status']} in {summary['seconds']}s. Summary saved to 04-build/runs/{summary['run']}.json")
     return summary

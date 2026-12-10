@@ -15,7 +15,7 @@ Each column is one eval:
   Rec. blank      the memo leaves the recommendation to Priya
   Screen quoted   the memo quotes Screen's status and never treats review as clear
   Never says      none of the phrases in your expected answer appear in the memo
-  Trace           only pilot tools, all four reads, one staging write, no refusals
+  Trace           only pilot tools, all four reads, the model calls, one staging write, no refusals
 """
 from __future__ import annotations
 
