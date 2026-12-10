@@ -17,7 +17,7 @@ Do not use em dashes or en dashes in anything you write. Use commas, colons, or 
 | `04-build/cases/` | Given | Three cases: Harbor, Kestrel and Copperline. |
 | `04-build/evals/expected/` | Theirs | The blockers a correct draft must list, for each case. |
 | `04-build/evals/run_evals.py` | Given | Runs every case and writes the grid to `04-build/evals/results.md`. |
-| `04-build/access.md` | Given | What the service account may read. One row is not granted. |
+| `04-build/access.md` | Given | What the service account may read. Every system the lab needs is granted. |
 | `04-build/fallback/` | Given | A memo prompt and answers to copy only if the learner is out of time. |
 | `04-build/trace.jsonl` and `04-build/runs/` | Written by each run | The trace has every call: tools, refusals and model calls. `runs/` keeps the exact prompt each model call was sent and the answer it gave. |
 | `04-build/proof-of-concept.md` | Theirs | The write-up they commit. |
@@ -36,7 +36,7 @@ On Windows, if `python3` is not found, use `python`. A full eval run calls the m
 
 1. Do not write `04-build/prompts/draft-pack.md` or `04-build/evals/expected/*.md` for the learner. The one exception is the Lab Guide's tidy prompt: then you may fix spelling, wording and layout, and remove notes, file references and facts about one case, but never add a rule, fact or section the learner did not write. List gaps as questions. Save only when they say so. If they ask why a case failed, show the line of the run output, the trace, or the saved prompt and answer in `04-build/runs/` that explains it, and name the rule in `marlow/policy/` it relates to. Let them make the change.
 2. Do not fill the limits in `find_blockers.py` for them. Tell them the file, the line and the policy rule.
-3. Never change a row in `04-build/access.md` to granted on your own. The learner asks the person in the Holder column, and in class the instructor plays that person. Change the row only when the learner pastes the Lab Guide prompt that says who said yes, and change nothing else.
+3. Never change `04-build/access.md`. Access is granted by the person in the Holder column, not by you or the learner's code.
 4. Never edit the cases, the harness, the checks or `tools/marlow_adapter.py` to make an eval pass. That changes the test, not the system. If the learner wants to, say so and stop.
 5. One change at a time. After each change, rerun every case, not only the one that failed.
 6. The draft is never sent. `memo.draft` writes `Memo/<client>/draft/memo.md` and nothing else. There is no send, no `screen.clear`, no `ledger.book`, no `memo.submit`.

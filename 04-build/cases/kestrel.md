@@ -2,8 +2,6 @@
 
 A smaller file from the same desk, written for the Module 4 evals. It is not in `marlow/`. Same policy, same day as Harbor: Friday 16 October 2026.
 
-Kestrel moved into Priya's book on Wednesday 14 October 2026, after the pilot's access was set up.
-
 ## Request
 
 From: Owen Price, CFO, Kestrel Tools Ltd
