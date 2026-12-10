@@ -104,6 +104,13 @@ def case_section(case: str, heading: str) -> str:
     return match.group(1).strip() if match else ""
 
 
+def case_today(case: str) -> str:
+    """The case's own date, from the lines above '## Request'. The model must not use today's real date."""
+    head = case_file(case).read_text(encoding="utf-8").split("\n## Request", 1)[0]
+    match = re.search(r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) \d{1,2} [A-Z][a-z]+ \d{4}\b", head)
+    return match.group(0) if match else ""
+
+
 def case_client(case: str) -> str:
     match = re.search(r"^- client id:\s*(\S+)", case_section(case, "Ledger"), re.MULTILINE)
     return match.group(1) if match else ""
@@ -201,6 +208,9 @@ def plain_read(rel: str, case: str = "") -> int:
             print("With --case, the only plain read is: read request --case <case>", file=sys.stderr)
             return 2
         _log("read", "file", f"04-build/cases/{case}.md#request", case)
+        today = case_today(case)
+        if today:
+            print(f"Today in the case: {today}\n")
         print(case_section(case, "Request"))
         return 0
     key = rel.replace("\\", "/").lstrip("./")

@@ -1,6 +1,6 @@
 # Case: Harbor & Co
 
-The real file. Every line below comes from the Marlow files named in brackets, so the harness can read them the same way it reads the other four cases. Today in the case is Friday 16 October 2026.
+The real file. Every line below comes from the Marlow files named in brackets, so the harness can read them the same way it reads the other cases. Today in the case is Friday 16 October 2026.
 
 ## Request
 
